@@ -402,23 +402,27 @@ ORDER BY n.nama_nelayan, j.nama_ikan;
 
 
 ## Nomer 24 ##
-SELECT 
-    p.id_pelabuhan,
-    p.nama_pelabuhan,
-    AVG(hg.harga_per_kg) AS rata_rata_harga
-FROM pelabuhan p
-JOIN harga_ikan hg ON p.id_pelabuhan = hg.id_pelabuhan
-GROUP BY p.id_pelabuhan, p.nama_pelabuhan
-ORDER BY p.nama_pelabuhan;
+SELECT pelabuhan.id_pelabuhan, pelabuhan.nama_pelabuhan, (
+    SELECT AVG(harga_ikan.harga_per_kg)
+    FROM harga_ikan
+    WHERE harga_ikan.id_pelabuhan = pelabuhan.id_pelabuhan
+) AS rata_rata_harga
+FROM pelabuhan
+ORDER BY nama_pelabuhan ASC;
 
 
 ## Nomer 25 ##
 SELECT 
-    b.id_pembeli,
-    b.nama_pembeli,
-    (b.jumlah_pembelian * h.harga_per_kg) AS total_pembelian
-FROM pembeli_ikan b
-JOIN penjual_ikan p ON b.id_penjual = p.id_penjual
-JOIN harga_ikan h ON p.id_pelabuhan = h.id_pelabuhan
-WHERE (b.jumlah_pembelian * h.harga_per_kg) > 5000
+    p.id_pembeli,
+    p.nama_pembeli,
+    (p.jumlah_pembelian_kg * (
+        SELECT h.harga_per_kg 
+        FROM harga_ikan h 
+        JOIN penjual_ikan pj ON h.id_pelabuhan = pj.id_pelabuhan 
+        WHERE pj.id_penjual = p.id_penjual 
+        LIMIT 1
+    )) AS total_pembelian
+FROM pembeli_ikan p
+HAVING total_pembelian > 5000
 ORDER BY total_pembelian DESC;
+
